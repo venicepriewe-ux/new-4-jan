@@ -1,0 +1,348 @@
+<?php
+session_start();
+
+// --- 1. CONFIGURATION (CHANGE NAME HERE) ---
+
+$brand = [
+    'name' => "ELEVATE",  // <--- CHANGE THIS TO YOUR STORE NAME
+    'slogan' => "RISE / ABOVE / THE NOISE", // <--- CHANGE SLOGAN HERE
+    'currency' => "USD",
+    'tax_rate' => 0.00
+];
+
+// Product Data
+$products = [
+    1 => [
+        'id' => 1,
+        'name' => "EV-01 Heavy Hoodie",
+        'price' => 85.00,
+        'category' => 'tops',
+        'image' => "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&q=80&w=800",
+        'badge' => "BESTSELLER"
+    ],
+    2 => [
+        'id' => 2,
+        'name' => "Stealth Cargo Joggers",
+        'price' => 95.00,
+        'category' => 'bottoms',
+        'image' => "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&q=80&w=800",
+        'badge' => null
+    ],
+    3 => [
+        'id' => 3,
+        'name' => "Graphic Tee v3",
+        'price' => 45.00,
+        'category' => 'tops',
+        'image' => "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&q=80&w=800",
+        'badge' => "NEW DROP"
+    ],
+    4 => [
+        'id' => 4,
+        'name' => "Tactical Vest",
+        'price' => 120.00,
+        'category' => 'outerwear',
+        'image' => "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&q=80&w=800",
+        'badge' => "LIMITED"
+    ],
+    5 => [
+        'id' => 5,
+        'name' => "Signal Beanie",
+        'price' => 30.00,
+        'category' => 'accessories',
+        'image' => "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&q=80&w=800",
+        'badge' => null
+    ],
+    6 => [
+        'id' => 6,
+        'name' => "High-Top Runners",
+        'price' => 150.00,
+        'category' => 'footwear',
+        'image' => "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&q=80&w=800",
+        'badge' => "LOW STOCK"
+    ],
+    7 => [
+        'id' => 7,
+        'name' => "Flight Jacket",
+        'price' => 180.00,
+        'category' => 'outerwear',
+        'image' => "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800",
+        'badge' => null
+    ],
+    8 => [
+        'id' => 8,
+        'name' => "Utility Bag",
+        'price' => 55.00,
+        'category' => 'accessories',
+        'image' => "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&q=80&w=800",
+        'badge' => null
+    ]
+];
+
+// --- 2. BACKEND LOGIC ---
+
+if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
+
+// Calculate Cart Totals
+function getCart($cart, $db) {
+    $data = ['items' => [], 'total' => 0, 'qty' => 0];
+    foreach ($cart as $id => $qty) {
+        if (isset($db[$id])) {
+            $item = $db[$id];
+            $item['qty'] = $qty;
+            $data['items'][] = $item;
+            $data['total'] += $item['price'] * $qty;
+            $data['qty'] += $qty;
+        }
+    }
+    return $data;
+}
+
+// Handle Requests
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $act = $_POST['action'];
+    $id = intval($_POST['id'] ?? 0);
+    
+    if ($act === 'add') {
+        if (!isset($_SESSION['cart'][$id])) $_SESSION['cart'][$id] = 0;
+        $_SESSION['cart'][$id]++;
+    } elseif ($act === 'remove') {
+        unset($_SESSION['cart'][$id]);
+    } elseif ($act === 'checkout') {
+        $_SESSION['cart'] = [];
+        header("Location: ?view=success");
+        exit;
+    }
+    header("Location: ?view=" . ($_POST['redirect'] ?? 'home'));
+    exit;
+}
+
+$view = $_GET['view'] ?? 'home';
+$cartData = getCart($_SESSION['cart'], $products);
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $brand['name'] ?> | Official Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; background-color: #050505; color: #ffffff; }
+        
+        /* Custom Utilities */
+        .neon-text { color: #ccff00; } 
+        .neon-bg { background-color: #ccff00; color: black; }
+        
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#ccff00] selection:text-black">
+
+    <div class="bg-[#ccff00] text-black text-xs font-bold py-2 border-b border-black marquee-container uppercase tracking-widest">
+        <div class="marquee-content">
+            WORLDWIDE SHIPPING +++ NEW COLLECTION "ASCENSION" LIVE NOW +++ LIMITED STOCK +++ 
+            WORLDWIDE SHIPPING +++ NEW COLLECTION "ASCENSION" LIVE NOW +++ LIMITED STOCK +++
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-50 bg-[#050505]/90 backdrop-blur border-b border-[#222]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <a href="?view=home" class="text-3xl font-bold tracking-tighter hover:text-[#ccff00] transition-colors uppercase">
+                <?= $brand['name'] ?>
+            </a>
+
+            <nav class="hidden md:flex gap-8 text-sm uppercase font-medium tracking-wide">
+                <a href="?view=home" class="hover:text-[#ccff00] transition">Shop</a>
+                <a href="#" class="hover:text-[#ccff00] transition">Lookbook</a>
+                <a href="#" class="text-[#444] hover:text-[#ccff00] transition">Archive</a>
+            </nav>
+
+            <a href="?view=cart" class="flex items-center gap-2 group">
+                <span class="text-xs font-bold uppercase hidden sm:block group-hover:text-[#ccff00] transition">Cart</span>
+                <div class="relative">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 group-hover:text-[#ccff00] transition"></i>
+                    <?php if($cartData['qty'] > 0): ?>
+                        <span class="absolute -top-2 -right-2 bg-[#ccff00] text-black text-[10px] w-4 h-4 flex items-center justify-center font-bold rounded-sm">
+                            <?= $cartData['qty'] ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <?php if($view === 'home'): ?>
+            
+            <div class="relative h-[80vh] w-full bg-[#111] overflow-hidden border-b border-[#222]">
+                <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&q=80&w=1600" 
+                     class="w-full h-full object-cover opacity-60 grayscale hover:grayscale-0 transition duration-1000" alt="Hero">
+                
+                <div class="absolute inset-0 flex flex-col justify-center items-center text-center p-4">
+                    <div class="border border-[#ccff00] text-[#ccff00] px-4 py-1 text-xs font-mono mb-4 uppercase tracking-widest bg-black/50 backdrop-blur">
+                        Season 02
+                    </div>
+                    <h1 class="text-6xl md:text-9xl font-bold tracking-tighter mb-6 uppercase text-white mix-blend-difference">
+                        <?= $brand['name'] ?>
+                    </h1>
+                    <p class="text-sm font-mono tracking-[0.3em] uppercase mb-8"><?= $brand['slogan'] ?></p>
+                    <a href="#shop" class="bg-white text-black px-10 py-4 font-bold uppercase tracking-widest hover:bg-[#ccff00] transition-colors">
+                        Shop Now
+                    </a>
+                </div>
+            </div>
+
+            <div id="shop" class="max-w-7xl mx-auto px-4 py-24">
+                <div class="flex justify-between items-end mb-12 border-b border-[#222] pb-4">
+                    <h2 class="text-4xl font-bold tracking-tighter uppercase">The Collection</h2>
+                    <span class="text-[#444] font-mono text-sm">STATUS: AVAILABLE</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-[#222] border border-[#222]">
+                    <?php foreach($products as $p): ?>
+                        <div class="group bg-[#050505] p-6 relative hover:z-10 transition border border-transparent hover:border-[#ccff00]">
+                            <?php if($p['badge']): ?>
+                                <span class="absolute top-4 left-4 bg-[#ccff00] text-black text-[10px] font-bold px-2 py-1 uppercase">
+                                    <?= $p['badge'] ?>
+                                </span>
+                            <?php endif; ?>
+                            
+                            <div class="relative aspect-[3/4] mb-6 overflow-hidden bg-[#111]">
+                                <img src="<?= $p['image'] ?>" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition duration-500">
+                            </div>
+
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg leading-none uppercase mb-1"><?= $p['name'] ?></h3>
+                                    <p class="text-[#666] text-xs uppercase"><?= $p['category'] ?></p>
+                                </div>
+                                <span class="font-mono text-[#ccff00]">$<?= $p['price'] ?></span>
+                            </div>
+
+                            <form method="POST">
+                                <input type="hidden" name="action" value="add">
+                                <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                                <input type="hidden" name="redirect" value="home">
+                                <button class="w-full border border-[#333] text-white py-3 text-xs uppercase font-bold tracking-widest hover:bg-[#ccff00] hover:text-black hover:border-[#ccff00] transition">
+                                    Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <div class="border-y border-[#222] bg-[#0a0a0a]">
+                <div class="max-w-7xl mx-auto py-24 px-4 text-center">
+                    <h2 class="text-3xl md:text-5xl font-bold uppercase tracking-tighter mb-4">Never Miss A Drop</h2>
+                    <p class="text-[#666] max-w-xl mx-auto mb-8 font-mono text-sm">Subscribe for early access.</p>
+                    <div class="flex max-w-md mx-auto">
+                        <input type="email" placeholder="EMAIL" class="flex-1 bg-[#111] border border-[#333] px-4 py-3 text-sm focus:outline-none focus:border-[#ccff00] text-white">
+                        <button class="bg-[#ccff00] text-black px-8 font-bold text-xs uppercase tracking-widest hover:bg-white transition">
+                            Sign Up
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        <?php elseif($view === 'cart'): ?>
+            
+            <div class="max-w-4xl mx-auto px-4 py-24 min-h-[60vh]">
+                <h1 class="text-4xl font-bold uppercase tracking-tighter mb-12 flex items-center gap-4">
+                    Cart <span class="text-lg text-[#444] font-mono">/ <?= $cartData['qty'] ?> ITEMS</span>
+                </h1>
+
+                <?php if($cartData['qty'] === 0): ?>
+                    <div class="border border-dashed border-[#333] p-12 text-center">
+                        <p class="text-[#666] mb-6 uppercase tracking-widest">Cart Empty</p>
+                        <a href="?view=home" class="inline-block border border-white px-8 py-3 uppercase text-xs font-bold hover:bg-white hover:text-black transition">
+                            Return to Shop
+                        </a>
+                    </div>
+                <?php else: ?>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                        <div class="md:col-span-2 space-y-4">
+                            <?php foreach($cartData['items'] as $item): ?>
+                                <div class="flex gap-4 bg-[#0a0a0a] border border-[#222] p-4">
+                                    <img src="<?= $item['image'] ?>" class="w-20 h-24 object-cover grayscale">
+                                    <div class="flex-1 flex flex-col justify-between">
+                                        <div class="flex justify-between">
+                                            <h3 class="font-bold uppercase"><?= $item['name'] ?></h3>
+                                            <span class="font-mono text-[#ccff00]">$<?= $item['price'] ?></span>
+                                        </div>
+                                        <div class="flex justify-between items-end">
+                                            <p class="text-xs text-[#666] font-mono">QTY: <?= $item['qty'] ?></p>
+                                            <form method="POST">
+                                                <input type="hidden" name="action" value="remove">
+                                                <input type="hidden" name="id" value="<?= $item['id'] ?>">
+                                                <input type="hidden" name="redirect" value="cart">
+                                                <button class="text-[10px] uppercase text-red-500 hover:text-red-400 tracking-widest border-b border-red-900 pb-px">Remove</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="bg-[#111] border border-[#222] p-6 h-fit sticky top-24">
+                            <h3 class="font-bold uppercase mb-6 tracking-widest text-[#ccff00]">Total</h3>
+                            <div class="space-y-4 mb-8 text-sm font-mono">
+                                <div class="flex justify-between text-white border-t border-[#333] pt-4"><span>Total</span> <span>$<?= $cartData['total'] ?>.00</span></div>
+                            </div>
+                            <form method="POST">
+                                <input type="hidden" name="action" value="checkout">
+                                <button class="w-full bg-[#ccff00] text-black py-4 font-bold uppercase tracking-widest hover:bg-white transition">
+                                    Checkout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+        <?php elseif($view === 'success'): ?>
+            <div class="flex-grow flex flex-col items-center justify-center text-center p-4">
+                <div class="w-20 h-20 border-2 border-[#ccff00] rounded-full flex items-center justify-center mb-6">
+                    <i data-lucide="check" class="w-10 h-10 text-[#ccff00]"></i>
+                </div>
+                <h1 class="text-5xl font-bold uppercase tracking-tighter mb-2">Order Confirmed</h1>
+                <p class="text-[#666] font-mono mb-8">REFERENCE ID: #EV-<?= rand(1000,9999) ?></p>
+                <a href="?view=home" class="bg-white text-black px-8 py-3 uppercase text-xs font-bold hover:bg-[#ccff00] transition">
+                    Back to Shop
+                </a>
+            </div>
+        <?php endif; ?>
+    </main>
+
+    <footer class="border-t border-[#222] bg-[#050505] text-[#444] py-12">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs uppercase tracking-widest">
+            <div>
+                <h4 class="text-white mb-4 font-bold"><?= $brand['name'] ?></h4>
+                <p>© 2026 All Rights Reserved.</p>
+            </div>
+            <div>
+                <h4 class="text-white mb-4 font-bold">Legal</h4>
+                <a href="#" class="block hover:text-[#ccff00] mb-2">Terms</a>
+                <a href="#" class="block hover:text-[#ccff00] mb-2">Privacy</a>
+            </div>
+            <div>
+                <h4 class="text-white mb-4 font-bold">Social</h4>
+                <a href="#" class="block hover:text-[#ccff00] mb-2">Instagram</a>
+                <a href="#" class="block hover:text-[#ccff00]">TikTok</a>
+            </div>
+            <div class="text-right">
+                <p class="font-mono">SECURE SITE</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
